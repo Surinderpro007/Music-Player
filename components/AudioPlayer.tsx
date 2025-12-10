@@ -11,7 +11,7 @@ interface AudioPlayerProps {
 
 export const AudioPlayer = React.forwardRef<HTMLAudioElement, AudioPlayerProps>(
     ({ onTimeUpdate, onDurationChange, onEnded }, ref) => {
-        const { tracks, currentTrackIndex, isPlaying, volume } = usePlayerStore()
+        const { tracks, currentTrackIndex, isPlaying, volume, repeatMode } = usePlayerStore()
         const audioRef = React.useRef<HTMLAudioElement | null>(null)
 
         // Merge refs
@@ -48,12 +48,24 @@ export const AudioPlayer = React.forwardRef<HTMLAudioElement, AudioPlayerProps>(
             }
         }, [currentTrack, currentTrackIndex]) // eslint-disable-line react-hooks/exhaustive-deps
 
+        const handleEnded = () => {
+            if (repeatMode === 'one') {
+                const audio = audioRef.current
+                if (audio) {
+                    audio.currentTime = 0
+                    audio.play().catch((e) => console.error("Playback failed:", e))
+                }
+            } else {
+                onEnded()
+            }
+        }
+
         return (
             <audio
                 ref={audioRef}
                 onTimeUpdate={(e) => onTimeUpdate(e.currentTarget.currentTime)}
                 onDurationChange={(e) => onDurationChange(e.currentTarget.duration)}
-                onEnded={onEnded}
+                onEnded={handleEnded}
                 className="hidden"
             />
         )

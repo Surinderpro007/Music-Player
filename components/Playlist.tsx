@@ -7,6 +7,8 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { usePlayerStore } from "@/store/usePlayerStore"
 import { cn } from "@/lib/utils"
 
+import { toast } from "sonner"
+
 export function Playlist() {
     const { tracks, currentTrackIndex, playTrack, isPlaying } = usePlayerStore()
     const [searchQuery, setSearchQuery] = React.useState("")
@@ -38,11 +40,17 @@ export function Playlist() {
                             // Find original index in the main tracks array
                             const originalIndex = tracks.indexOf(track)
                             const isCurrent = originalIndex === currentTrackIndex
+                            const handlePlayTrack = (index: number) => {
+                                playTrack(index)
+                                toast.success("Playing : " + track.name)
+
+                            }
+
 
                             return (
                                 <div
                                     key={index}
-                                    onClick={() => playTrack(originalIndex)}
+                                    onClick={() => handlePlayTrack(originalIndex)}
                                     className={cn(
                                         "flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors hover:bg-accent",
                                         isCurrent && "bg-accent text-accent-foreground"

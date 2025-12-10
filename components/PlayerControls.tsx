@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX } from "lucide-react"
+import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, Shuffle, Repeat, Repeat1 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { usePlayerStore } from "@/store/usePlayerStore"
@@ -15,7 +15,7 @@ interface PlayerControlsProps {
 }
 
 export function PlayerControls({ className, currentTime, duration, onSeek }: PlayerControlsProps) {
-    const { isPlaying, play, pause, next, prev, volume, setVolume } = usePlayerStore()
+    const { isPlaying, play, pause, next, prev, volume, setVolume, isShuffle, repeatMode, toggleShuffle, toggleRepeat } = usePlayerStore()
 
     const formatTime = (time: number) => {
         if (isNaN(time)) return "0:00"
@@ -33,7 +33,7 @@ export function PlayerControls({ className, currentTime, duration, onSeek }: Pla
     }
 
     return (
-        <div className={cn("flex flex-col gap-4 w-full max-w-md mx-auto p-4", className)}>
+        <div className={cn("flex flex-col gap-3 md:gap-4 w-full max-w-md mx-auto p-2 md:p-4", className)}>
             <div className="flex flex-col gap-2">
                 <Slider
                     value={[currentTime]}
@@ -48,31 +48,57 @@ export function PlayerControls({ className, currentTime, duration, onSeek }: Pla
                 </div>
             </div>
 
-            <div className="flex items-center justify-center gap-6">
-                <Button variant="ghost" size="icon" onClick={prev} className="hover:scale-110 transition-transform">
-                    <SkipBack className="h-6 w-6" />
+            <div className="flex items-center justify-center gap-2 md:gap-4">
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={toggleShuffle}
+                    className={cn(
+                        "hover:scale-110 transition-transform h-8 w-8 md:h-10 md:w-10",
+                        isShuffle && "text-primary"
+                    )}
+                >
+                    <Shuffle className="h-4 w-4 md:h-5 md:w-5" />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={prev} className="hover:scale-110 transition-transform h-8 w-8 md:h-10 md:w-10">
+                    <SkipBack className="h-5 w-5 md:h-6 md:w-6" />
                 </Button>
                 <Button
                     size="icon"
                     onClick={togglePlay}
-                    className="h-14 w-14 rounded-full shadow-lg hover:scale-105 transition-transform"
+                    className="h-12 w-12 md:h-14 md:w-14 rounded-full shadow-lg hover:scale-105 transition-transform"
                 >
-                    {isPlaying ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6 ml-1" />}
+                    {isPlaying ? <Pause className="h-5 w-5 md:h-6 md:w-6" /> : <Play className="h-5 w-5 md:h-6 md:w-6 ml-0.5" />}
                 </Button>
-                <Button variant="ghost" size="icon" onClick={next} className="hover:scale-110 transition-transform">
-                    <SkipForward className="h-6 w-6" />
+                <Button variant="ghost" size="icon" onClick={next} className="hover:scale-110 transition-transform h-8 w-8 md:h-10 md:w-10">
+                    <SkipForward className="h-5 w-5 md:h-6 md:w-6" />
+                </Button>
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={toggleRepeat}
+                    className={cn(
+                        "hover:scale-110 transition-transform h-8 w-8 md:h-10 md:w-10",
+                        repeatMode !== 'off' && "text-primary"
+                    )}
+                >
+                    {repeatMode === 'one' ? (
+                        <Repeat1 className="h-4 w-4 md:h-5 md:w-5" />
+                    ) : (
+                        <Repeat className="h-4 w-4 md:h-5 md:w-5" />
+                    )}
                 </Button>
             </div>
 
-            <div className="flex items-center gap-2 mt-2">
-                <Button variant="ghost" size="icon" onClick={() => setVolume(volume === 0 ? 1 : 0)}>
+            <div className="flex items-center gap-2 mt-1 md:mt-2">
+                <Button variant="ghost" size="icon" onClick={() => setVolume(volume === 0 ? 1 : 0)} className="h-8 w-8">
                     {volume === 0 ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
                 </Button>
                 <Slider
                     value={[volume * 100]}
                     max={100}
                     onValueChange={(value) => setVolume(value[0] / 100)}
-                    className="w-24"
+                    className="w-20 md:w-24"
                 />
             </div>
         </div>
