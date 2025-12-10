@@ -1,8 +1,12 @@
-import { parseBlob } from 'music-metadata-browser'
+import { parseBuffer } from 'music-metadata'
 
 export async function extractCoverArt(file: File): Promise<string | null> {
     try {
-        const metadata = await parseBlob(file)
+        // Convert File to Buffer for music-metadata
+        const arrayBuffer = await file.arrayBuffer()
+        const buffer = new Uint8Array(arrayBuffer)
+
+        const metadata = await parseBuffer(buffer, { mimeType: file.type })
         const picture = metadata.common.picture?.[0]
 
         if (picture) {
